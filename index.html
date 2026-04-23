@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong Game</title>
+    <style>
+        body { display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        canvas { background: black; }
+    </style>
+</head>
+<body>
+    <canvas id="pong" width="800" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById('pong');
+        const context = canvas.getContext('2d');
+
+        // create the pong paddle
+        const paddleWidth = 10;
+        const paddleHeight = 100;
+        let player1Y = (canvas.height - paddleHeight) / 2;
+        let player2Y = (canvas.height - paddleHeight) / 2;
+
+        const player1 = {x: 0, y: player1Y, width: paddleWidth, height: paddleHeight};
+        const player2 = {x: canvas.width - paddleWidth, y: player2Y, width: paddleWidth, height: paddleHeight};
+
+        // create the pong ball
+        const ballSize = 10;
+        let ballX = canvas.width / 2;
+        let ballY = canvas.height / 2;
+        let ballSpeedX = 5;
+        let ballSpeedY = 5;
+
+        // draw everything
+        function draw() {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = 'white';
+            context.fillRect(player1.x, player1.y, player1.width, player1.height);
+            context.fillRect(player2.x, player2.y, player2.width, player2.height);
+            context.beginPath();
+            context.arc(ballX, ballY, ballSize, 0, Math.PI * 2);
+            context.fill();
+        }
+
+        // update game elements
+        function update() {
+            ballX += ballSpeedX;
+            ballY += ballSpeedY;
+
+            // ball collision with top and bottom
+            if (ballY + ballSize > canvas.height || ballY - ballSize < 0) {
+                ballSpeedY = -ballSpeedY;
+            }
+
+            // ball collision with paddles
+            if (ballX <= player1.x + player1.width && ballY > player1.y && ballY < player1.y + player1.height) {
+                ballSpeedX = -ballSpeedX;
+            }
+            if (ballX >= player2.x && ballY > player2.y && ballY < player2.y + player2.height) {
+                ballSpeedX = -ballSpeedX;
+            }
+
+            // reset ball if it goes out of bounds
+            if (ballX < 0 || ballX > canvas.width) {
+                ballX = canvas.width / 2;
+                ballY = canvas.height / 2;
+                ballSpeedX = -ballSpeedX;
+            }
+        }
+
+        function gameLoop() {
+            draw();
+            update();
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
